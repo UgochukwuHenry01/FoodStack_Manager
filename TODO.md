@@ -1,0 +1,12 @@
+- [x] Rename model file from 'postprice.php' to 'Postprice.php'
+- [x] Update model class name to 'Postprice', add fillable for user_id and images, add belongsTo relationship to User
+- [x] Update any references to the old model name in controller and routes
+- [ ] Test migration
+=======
+- [x] Update migration file: fix table name to 'postprices', add user_id (foreignId nullable), add images (json nullable), use foreignId for food_id constrained to 'foods'
+- [x] Rename model file from 'postprice.php' to 'Postprice.php'
+- [x] Update model class name to 'Postprice', add fillable for user_id and images, add belongsTo relationship to User
+- [x] Update any references to the old model name in controller and routes
+- [x] Test migration
+- [x] Fix checkout redirect to Paystack: Update Order model fillable, fix routes, create UserController, update CheckoutController
+- [x] Enable admin to see orders: Create AdminOrdersController, add routes, create orders view with transaction history
