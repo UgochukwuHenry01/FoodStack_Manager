@@ -21,12 +21,8 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
+        'is_admin',
     ];
-
-    /**
-     * Additional fillable attributes
-     */
-    protected $guarded = [];
 
     /**
      * The attributes that should be hidden for serialization.
@@ -57,5 +53,25 @@ class User extends Authenticatable
     public function orders()
     {
         return $this->hasMany(Order::class);
+    }
+
+    /**
+     * User's products (as a vendor)
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\HasMany
+     */
+    public function products()
+    {
+        return $this->hasMany(Product::class);
+    }
+
+    /**
+     * User's supermarket (if vendor)
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\HasOne
+     */
+    public function supermarket()
+    {
+        return $this->hasOne(Supermarket::class);
     }
 }

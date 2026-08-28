@@ -15,6 +15,11 @@
                     <x-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
                         {{ __('Dashboard') }}
                     </x-nav-link>
+                    @if(auth()->check() && auth()->user()->supermarket)
+                        <x-nav-link :href="route('supermarket.dashboard')" :active="request()->routeIs('supermarket.dashboard')">
+                            {{ __('Supermarket') }}
+                        </x-nav-link>
+                    @endif
                 </div>
             </div>
 
@@ -70,6 +75,11 @@
             <x-responsive-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
                 {{ __('Dashboard') }}
             </x-responsive-nav-link>
+            @if(auth()->check() && auth()->user()->supermarket)
+                <x-responsive-nav-link :href="route('supermarket.dashboard')" :active="request()->routeIs('supermarket.dashboard')">
+                    {{ __('Supermarket') }}
+                </x-responsive-nav-link>
+            @endif
             <x-responsive-nav-link :href="route('foodprice')" :active="request()->routeIs('foodprice')">
                 {{ __('Food Price') }}
             </x-responsive-nav-link>

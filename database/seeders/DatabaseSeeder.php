@@ -23,6 +23,7 @@ class DatabaseSeeder extends Seeder
 
         // Call your new Food Seeder
         $this->call([
+            ChefTestSeeder::class,
             FoodSeeder::class,
         ]);
     }

@@ -23,44 +23,43 @@
 
     <!-- SEARCH + FILTER FOR MARKET DATA -->
     <div class="max-w-6xl mx-auto mt-10 px-6">
-        <div class="bg-white border border-gray-200 p-6 rounded-lg shadow-lg hover:shadow-xl transition-shadow duration-300">
+        <form method="GET" action="{{ route('foodprice') }}" class="bg-white border border-gray-200 p-6 rounded-lg shadow-lg hover:shadow-xl transition-shadow duration-300">
             <h2 class="text-2xl font-bold text-gray-800 mb-6 text-center">Explore Market Prices</h2>
             <div class="grid md:grid-cols-4 gap-4">
                 <!-- Search -->
                 <div class="relative">
-                    <input type="text" placeholder="Search food item..."
+                    <input name="q" type="text" placeholder="Search food item..." value="{{ request('q') }}"
                         class="w-full p-3 pl-10 border border-gray-300 text-gray-700 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 transition-all duration-200">
                     <svg class="absolute left-3 top-3.5 h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
                     </svg>
                 </div>
                 <!-- Category -->
-                <select class="w-full p-3 border border-gray-300 text-gray-700 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 transition-all duration-200">
-                    <option>All Categories</option>
-                    <option>Grains</option>
-                    <option>Proteins</option>
-                    <option>Vegetables</option>
-                    <option>Oil & Spices</option>
+                <select name="category" class="w-full p-3 border border-gray-300 text-gray-700 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 transition-all duration-200">
+                    <option value="">All Categories</option>
+                    @foreach($categories as $cat)
+                        <option value="{{ $cat }}" {{ request('category') == $cat ? 'selected' : '' }}>{{ $cat }}</option>
+                    @endforeach
                 </select>
                 <!-- Market Location -->
-                <select class="w-full p-3 border border-gray-300 text-gray-700 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 transition-all duration-200">
-                    <option>All Markets</option>
-                    <option>Lagos</option>
-                    <option>Abuja</option>
-                    <option>Port Harcourt</option>
-                    <option>Kano</option>
-                    <option>Ibadan</option>
-                    <option>Benin City</option>
+                <select name="market" class="w-full p-3 border border-gray-300 text-gray-700 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 transition-all duration-200">
+                    <option value="">All Markets</option>
+                    @foreach($markets as $mkt)
+                        <option value="{{ $mkt }}" {{ request('market') == $mkt ? 'selected' : '' }}>{{ $mkt }}</option>
+                    @endforeach
                 </select>
                 <!-- Sort -->
-                <select class="w-full p-3 border border-gray-300 text-gray-700 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 transition-all duration-200">
-                    <option>Sort by Price</option>
-                    <option>Low to High</option>
-                    <option>High to Low</option>
-                    <option>Recent Updates</option>
+                <select name="sort" class="w-full p-3 border border-gray-300 text-gray-700 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 transition-all duration-200">
+                    <option value="">Sort by</option>
+                    <option value="low" {{ request('sort')=='low' ? 'selected' : '' }}>Low to High</option>
+                    <option value="high" {{ request('sort')=='high' ? 'selected' : '' }}>High to Low</option>
+                    <option value="recent" {{ request('sort')=='recent' ? 'selected' : '' }}>Recent Updates</option>
                 </select>
             </div>
-        </div>
+            <div class="text-right mt-4">
+                <button type="submit" class="bg-green-600 text-white px-6 py-2 rounded hover:bg-green-700 transition">Apply</button>
+            </div>
+        </form>
     </div>
 
     <!-- MARKET HIGHLIGHTS SECTION -->
@@ -93,6 +92,16 @@
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
             @forelse($foods as $food)
             <div class="bg-white border border-gray-200 p-6 rounded-lg shadow-md hover:shadow-xl transition-all duration-300 transform hover:-translate-y-2 animate-fade-in-up">
+                @php
+                    // compute change
+                    $latest = $food->latestPostPrice;
+                    $previous = $food->postPrices()->latest()->skip(1)->first();
+                    $change = null;
+                    if ($latest && $previous) {
+                        $change = $latest->price - $previous->price;
+                    }
+                    $trendPrices = $food->postPrices()->latest()->take(7)->pluck('price')->reverse();
+                @endphp
                 <div class="flex items-start justify-between mb-4">
                     <div>
                         <h3 class="text-lg font-bold text-gray-800 mb-1">{{ $food->name }}</h3>
@@ -101,55 +110,57 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
                             </svg>
-                            Lagos Market
+                            {{ $food->market ?? 'Lagos Market' }}
                         </div>
                     </div>
                     <div class="text-right">
                         <div class="flex items-center">
-                            @if(rand(0,1))
-                            <svg class="w-5 h-5 text-red-500 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
-                            </svg>
-                            <span class="text-sm font-semibold text-red-500">+₦{{ rand(50,200) }}</span>
+                            @if($change > 0)
+                                <svg class="w-5 h-5 text-red-500 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
+                                </svg>
+                                <span class="text-sm font-semibold text-red-500">+₦{{ number_format($change) }}</span>
+                            @elseif($change < 0)
+                                <svg class="w-5 h-5 text-green-500 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 17h8m0 0V9m0 8l-8-8-4 4-6-6"></path>
+                                </svg>
+                                <span class="text-sm font-semibold text-green-500">₦{{ number_format(abs($change)) }}</span>
                             @else
-                            <svg class="w-5 h-5 text-green-500 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 17h8m0 0V9m0 8l-8-8-4 4-6-6"></path>
-                            </svg>
-                            <span class="text-sm font-semibold text-green-500">-₦{{ rand(30,150) }}</span>
+                                <span class="text-sm text-gray-500">No change</span>
                             @endif
                         </div>
                     </div>
                 </div>
 
                 <div class="mb-4">
-                    <p class="text-2xl font-bold text-green-600 mb-1">₦{{ number_format($food->price) }}</p>
-                    <p class="text-sm text-gray-500">per {{ ['bag', 'kg', 'piece', 'bunch'][rand(0,3)] }}</p>
+                    <p class="text-2xl font-bold text-green-600 mb-1">₦{{ number_format($food->currentPrice()) }}</p>
+                    <p class="text-sm text-gray-500">per {{ $latest?->unit ?? 'kg' }}</p>
                 </div>
 
                 <!-- Simple Price Chart -->
                 <div class="mb-4">
                     <div class="flex items-end space-x-1 h-12">
-                        @for($i = 0; $i < 7; $i++)
-                        <div class="bg-green-400 w-3 rounded-t" style="height: {{ rand(20,100) }}%"></div>
-                        @endfor
+                        @foreach($trendPrices as $p)
+                            <div class="bg-green-400 w-3 rounded-t" style="height: {{ ($p / max($trendPrices->max(),1)) * 100 }}%"></div>
+                        @endforeach
                     </div>
                     <p class="text-xs text-gray-500 mt-1">7-day trend</p>
                 </div>
 
                 <div class="flex items-center justify-between text-sm text-gray-600 mb-4">
-                    <span>Updated: {{ now()->subMinutes(rand(1,60))->format('H:i') }}</span>
+                    <span>Updated: {{ optional($latest)->created_at?->format('H:i') ?? 'N/A' }}</span>
                     <div class="flex items-center">
                         <svg class="w-4 h-4 text-yellow-400 fill-current mr-1" viewBox="0 0 20 20">
                             <path d="M10 15l-5.878 3.09 1.123-6.545L.489 6.91l6.572-.955L10 0l2.939 5.955 6.572.955-4.756 4.635 1.123 6.545z"/>
                         </svg>
-                        <span>{{ number_format(rand(35,50)/10, 1) }}</span>
+                        <span>{{ optional($latest)->rating ?? '—' }}</span>
                     </div>
                 </div>
 
                 <div class="flex space-x-2">
-                    <button class="flex-1 bg-green-500 text-white py-2 px-4 rounded-lg hover:bg-green-600 transition-colors duration-200 font-semibold text-sm">
+                    <a href="{{ route('postprice.index') }}?food={{ $food->id }}" class="flex-1 bg-green-500 text-white py-2 px-4 rounded-lg hover:bg-green-600 transition-colors duration-200 font-semibold text-sm text-center">
                         View Trend
-                    </button>
+                    </a>
                     <button class="bg-gray-100 text-gray-700 py-2 px-3 rounded-lg hover:bg-gray-200 transition-colors duration-200">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"></path>
@@ -166,6 +177,11 @@
                 <p class="text-gray-400 mt-2">Try adjusting your search or filters.</p>
             </div>
             @endforelse
+        </div>
+
+        <!-- Pagination -->
+        <div class="mt-8">
+            {{ $foods->links() }}
         </div>
     </div>
 

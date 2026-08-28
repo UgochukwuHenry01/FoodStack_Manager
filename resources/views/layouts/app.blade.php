@@ -22,23 +22,19 @@
 
             <!-- Nav Links -->
                 <ul class="hidden md:flex space-x-6 items-center text-white font-semibold">
-                <li><a class="hover:text-red-500" href="{{ route('dashboard') }}">Home</a></li>
-                <li><a class="hover:text-red-500" href="{{ route('foodprice') }}">Tracker</a></li>
-                <li><a class="hover:text-red-500" href="{{ route('postprice.index') }}">Post Price</a></li>
-                <li><a class="hover:text-red-500" href="{{ route('deliciousbites') }}">Delicious Bites</a></li>
-                <li><a class="hover:text-red-500" href="#">Store</a></li>
+                <li><a class="hover:text-red-500 {{ request()->routeIs('dashboard') ? 'text-red-400' : '' }}" href="{{ route('dashboard') }}">Home</a></li>
+                <li><a class="hover:text-red-500 {{ request()->routeIs('foodprice') ? 'text-red-400' : '' }}" href="{{ route('foodprice') }}">Tracker</a></li>
+                <li><a class="hover:text-red-500 {{ request()->routeIs('postprice.index') ? 'text-red-400' : '' }}" href="{{ route('postprice.index') }}">Post Price</a></li>
+                <li><a class="hover:text-red-500 {{ request()->routeIs('deliciousbites') ? 'text-red-400' : '' }}" href="{{ route('deliciousbites') }}">Delicious Bites</a></li>
+                <li><a class="hover:text-red-500 {{ request()->routeIs('store') ? 'text-red-400' : '' }}" href="{{ route('store') }}">Store</a></li>
 
-                {{-- Chef links / register/dashboard --}}
+            
                 @auth
-                    @php $hasChef = \App\Models\Chef::where('user_id', auth()->id())->exists(); @endphp
-                    @if($hasChef)
-                        <li><a class="hover:text-red-500" href="{{ route('chef.dashboard') }}">My Chef Dashboard</a></li>
-                    @else
-                        <li><a class="hover:text-red-500" href="{{ route('chef.create') }}">Register as Chef</a></li>
-                    @endif
-                    @if(auth()->user()->is_admin)
-                        <li><a class="hover:text-red-500" href="{{ route('admin.chefs.index') }}">Admin: Chef Approvals</a></li>
-                    @endif
+                    <li>
+                        <a class="hover:text-red-500" href="{{ route('supermarket.create') }}">
+                            Register as Supermarket
+                        </a>
+                    </li>
                 @endauth
 
                 {{-- Global cart icon / count --}}
@@ -73,22 +69,15 @@
 
         <!-- Mobile Menu -->
         <div id="mobileMenu" class="hidden bg-black text-white md:hidden px-6 pb-4 space-y-4">
-            <a class="block hover:text-red-500" href="{{ route('dashboard') }}">Home</a>
-            <a class="block hover:text-red-500" href="{{ route('foodprice') }}">Tracker</a>
-            <a class="block hover:text-red-500" href="{{ route('postprice.index') }}">Post Price</a>
-            <a class="block hover:text-red-500" href="{{ route('deliciousbites') }}">Delicious Bites</a>
-            <a class="block hover:text-red-500" href="#">Store</a>
+            <a class="block hover:text-red-500 {{ request()->routeIs('dashboard') ? 'text-red-400' : '' }}" href="{{ route('dashboard') }}">Home</a>
+            <a class="block hover:text-red-500 {{ request()->routeIs('foodprice') ? 'text-red-400' : '' }}" href="{{ route('foodprice') }}">Tracker</a>
+            <a class="block hover:text-red-500 {{ request()->routeIs('postprice.index') ? 'text-red-400' : '' }}" href="{{ route('postprice.index') }}">Post Price</a>
+            <a class="block hover:text-red-500 {{ request()->routeIs('deliciousbites') ? 'text-red-400' : '' }}" href="{{ route('deliciousbites') }}">Delicious Bites</a>
+            <a class="block hover:text-red-500 {{ request()->routeIs('store') ? 'text-red-400' : '' }}" href="{{ route('store') }}">Store</a>
 
-            @auth
-                @php $hasChef = \App\Models\Chef::where('user_id', auth()->id())->exists(); @endphp
-                @if($hasChef)
-                    <a class="block hover:text-red-500" href="{{ route('chef.dashboard') }}">My Chef Dashboard</a>
-                @else
-                    <a class="block hover:text-red-500" href="{{ route('chef.create') }}">Register as Chef</a>
-                @endif
-            @endauth
+            
 
-            <a class="block hover:text-red-500 flex items-center space-x-2" href="{{ route('deliciousbites') }}">
+            <a class="block hover:text-red-500 flex items-center space-x-2 {{ request()->routeIs('deliciousbites') ? 'text-red-400' : '' }}" href="{{ route('deliciousbites') }}">
                 <span>Cart</span>
                 <span id="mobileCartCount" class="ml-2 bg-red-600 text-white text-xs rounded-full px-2 py-0.5">0</span>
             </a>
@@ -103,6 +92,29 @@
             @endauth
         </div>
     </nav>
+
+    <!-- Flash Messages -->
+    @if (session('success'))
+        <div class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded relative mb-4" role="alert">
+            <span class="block sm:inline">{{ session('success') }}</span>
+        </div>
+    @endif
+
+    @if (session('error'))
+        <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative mb-4" role="alert">
+            <span class="block sm:inline">{{ session('error') }}</span>
+        </div>
+    @endif
+
+    @if ($errors->any())
+        <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative mb-4" role="alert">
+            <ul>
+                @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
 
     <!-- PAGE CONTENT -->
     <main>
@@ -202,7 +214,7 @@
     </script>
 
     {{-- Page-specific scripts --}}
-    @yield('scripts')
+    @stack('scripts')
 
 </body>
 </html>

@@ -17,29 +17,50 @@
             </div>
         </div>
 
-        {{-- Chefs list --}}
-        <div class="mb-6">
-            @if(isset($chefs) && $chefs->isNotEmpty())
-                <div class="flex space-x-4 overflow-x-auto pb-2">
-                    @foreach($chefs as $chef)
-                        <a href="{{ route('chefs.show', $chef->id) }}" class="flex-shrink-0 bg-black rounded-lg p-3 border border-gray-800 hover:shadow-lg flex items-center space-x-3">
-                            <div class="w-12 h-12 rounded-full overflow-hidden bg-gray-800">
-                                @if($chef->avatar)
-                                    <img src="{{ Storage::url($chef->avatar) }}" alt="{{ $chef->restaurant_name }}" class="w-full h-full object-cover">
-                                @else
-                                    <div class="text-gray-500 flex items-center justify-center h-full">No</div>
-                                @endif
+        <!-- food list-->
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+            @forelse($foods as $f)
+                <div class="bg-gradient-to-br from-black to-gray-800 rounded-2xl shadow-2xl overflow-hidden border border-gray-800">
+                    <div class="h-56 bg-gray-700 flex items-center justify-center overflow-hidden">
+                        @if(!empty($f->images) && is_array($f->images) && count($f->images))
+                            <img src="{{ Storage::url($f->images[0]) }}" alt="{{ $f->name }}" class="w-full h-full object-cover">
+                        @else
+                            <div class="text-gray-400">No image</div>
+                        @endif
+                    </div>
+
+                    <div class="p-5">
+                        <h4 class="text-xl font-semibold text-white">{{ $f->name }}</h4>
+                        <p class="text-sm text-gray-400 mt-2">
+                            {{ $f->description ?? 'Delicious and ready to eat.' }}
+                        </p>
+
+                        <div class="mt-5 flex items-center justify-between">
+                            <span class="text-red-500 font-bold text-xl">
+                                ₦{{ number_format($f->price) }}
+                            </span>
+
+                            <div class="flex items-center space-x-2">
+                                <input type="number" min="1" value="1"
+                                       class="w-16 p-2 rounded bg-gray-800 text-white qty-input"
+                                       data-food-id="{{ $f->id }}">
+
+                                <button class="add-to-cart bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-full"
+                                        data-food-id="{{ $f->id }}"
+                                        data-name="{{ $f->name }}"
+                                        data-price="{{ $f->price }}"
+                                        data-image="{{ !empty($f->images) && is_array($f->images) && count($f->images) ? Storage::url($f->images[0]) : '' }}">
+                                    Add to Cart
+                                </button>
                             </div>
-                            <div>
-                                <div class="text-sm font-semibold text-white">{{ $chef->restaurant_name }}</div>
-                                <div class="text-xs text-gray-400">{{ $chef->location }}</div>
-                            </div>
-                        </a>
-                    @endforeach
+                        </div>
+                    </div>
                 </div>
-            @else
-                <div class="bg-black p-4 rounded-lg border border-gray-800 text-gray-400">No available chefs yet. Check back later.</div>
-            @endif
+            @empty
+                <div class="col-span-full bg-black p-4 rounded-lg text-gray-400">
+                    No available meals yet.
+                </div>
+            @endforelse
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -259,20 +280,25 @@ document.addEventListener('DOMContentLoaded', function(){
     // initial render
     render();
 
-    // add to cart buttons (supports chef grouping)
-    document.querySelectorAll('.add-to-cart').forEach(btn=>{
-        btn.addEventListener('click', function(){
+   // Replace the existing "// add to cart buttons" block with:
+    document.querySelectorAll('.add-to-cart').forEach(btn => {
+        btn.addEventListener('click', function () {
             const foodId = this.dataset.foodId;
-            const chefId = this.dataset.chefId;
-            const chefName = this.dataset.chefName || '';
             const name = this.dataset.name;
             const price = parseFloat(this.dataset.price);
             const image = this.dataset.image || null;
-            const qtyInput = document.querySelector('.qty-input[data-food-id="'+foodId+'"][data-chef-id="'+chefId+'"]');
-            const qty = Math.max(1, parseInt(qtyInput ? qtyInput.value : 1 || 1));
-            const id = chefId + '-' + foodId; // unique id per chef-food
-            const displayName = chefName ? (chefName + ' — ' + name) : name;
-            addToCart({ id, name: displayName, price, qty, image });
+            const qtyInput = document.querySelector(
+                '.qty-input[data-food-id="' + foodId + '"]'
+            );
+            const qty = Math.max(1, parseInt(qtyInput?.value || 1));
+
+            addToCart({
+                id: foodId,
+                name,
+                price,
+                qty,
+                image
+            });
         });
     });
 
@@ -298,7 +324,7 @@ document.addEventListener('DOMContentLoaded', function(){
         const token = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
 
         try{
-            const res = await fetch("{{ route('products.pay') }}", {
+            const res = await fetch("{{ route('user.products.pay') }}", {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',

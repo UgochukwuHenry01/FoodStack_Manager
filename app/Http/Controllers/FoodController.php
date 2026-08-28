@@ -8,20 +8,54 @@ use Illuminate\Http\Request;
 class FoodController extends Controller
 {
     // Show all food items
-    public function index()
+    public function index(Request $request)
     {
-        $foods = Food::all();
-        return view('dashboard.foodprice', compact('foods'));
+        $query = Food::query()->with('latestPostPrice');
+
+        if ($search = $request->input('q')) {
+            $query->where('name', 'like', "%{$search}%");
+        }
+
+        if ($cat = $request->input('category')) {
+            $query->where('category', $cat);
+        }
+
+        if ($mkt = $request->input('market')) {
+            $query->where('market', $mkt);
+        }
+
+        switch ($request->input('sort')) {
+            case 'low':
+                $query->orderBy('price');
+                break;
+
+            case 'high':
+                $query->orderByDesc('price');
+                break;
+
+            case 'recent':
+                $query->orderByDesc('updated_at');
+                break;
+        }
+
+        $foods = $query->paginate(24)->withQueryString();
+
+        $categories = ['Grains', 'Proteins', 'Vegetables', 'Oil & Spices'];
+        $markets = ['Lagos', 'Abuja', 'Port Harcourt', 'Kano', 'Ibadan', 'Benin City'];
+
+        return view('dashboard.foodprice', compact(
+            'foods',
+            'categories',
+            'markets'
+        ));
     }
 
     // Delicious Bites ordering page
     public function delicious()
     {
         $foods = Food::all();
-        // Load registered chefs with their available foods
-        $chefs = \App\Models\Chef::with(['foods' => function($q){ $q->where('available', true); }])->get();
 
-        return view('dashboard.deliciousbite', compact('foods', 'chefs'));
+        return view('dashboard.deliciousbite', compact('foods'));
     }
 
     // Show form to create new food price
@@ -33,25 +67,26 @@ class FoodController extends Controller
     // Store new food item
     public function store(Request $request)
     {
-        $request->validate([
-            'name' => 'required',
-            'price' => 'required|integer',
-            'image' => 'nullable|image',
+        $validated = $request->validate([
+            'name' => ['required', 'string'],
+            'price' => ['required', 'integer'],
+            'image' => ['nullable', 'image'],
         ]);
 
         $imagePath = null;
 
-        // If user uploads an image
         if ($request->hasFile('image')) {
             $imagePath = $request->file('image')->store('foods', 'public');
         }
 
         Food::create([
-            'name' => $request->name,
-            'price' => $request->price,
+            'name' => $validated['name'],
+            'price' => $validated['price'],
             'image' => $imagePath,
         ]);
 
-        return redirect()->route('food.index')->with('success', 'Food item added successfully!');
+        return redirect()
+            ->route('food.index')
+            ->with('success', 'Food item added successfully!');
     }
 }

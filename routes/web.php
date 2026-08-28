@@ -15,6 +15,7 @@ Route::get('/', function () {
 });
 
 Route::get('/dashboard', function () {
+    // Show the complex dashboard with carousel, features, quick actions
     return view('dashboard.home');
 })->middleware(['auth'])->name('dashboard');
 
@@ -36,6 +37,11 @@ Route::get('/chefs/{chef}', [\App\Http\Controllers\ChefController::class, 'show'
 
 // Admin chef approvals
 Route::prefix('admin')->middleware(['auth', \App\Http\Middleware\EnsureAdmin::class])->group(function () {
+    Route::get('/dashboard', function () {
+        // Show the complex admin dashboard with stats, charts, and management features
+        return view('admin.dashboard-home');
+    })->name('admin.dashboard');
+
     Route::get('/chefs', [\App\Http\Controllers\Admin\ChefAdminController::class, 'index'])->name('admin.chefs.index');
     Route::get('/chefs/{chef}', [\App\Http\Controllers\Admin\ChefAdminController::class, 'show'])->name('admin.chefs.show');
     Route::post('/chefs/{chef}/approve', [\App\Http\Controllers\Admin\ChefAdminController::class, 'approve'])->name('admin.chefs.approve');
@@ -53,6 +59,29 @@ Route::prefix('admin')->middleware(['auth', \App\Http\Middleware\EnsureAdmin::cl
     
     // Admin orders view
     Route::get('/orders', [\App\Http\Controllers\Admin\AdminOrdersController::class, 'index'])->name('admin.orders');
+
+    // Admin users management
+    Route::resource('/users', \App\Http\Controllers\Admin\AdminUsersController::class, ['as' => 'admin']);
+    Route::get('/users/{user}/contact', [\App\Http\Controllers\Admin\AdminUsersController::class, 'contact'])->name('admin.users.contact');
+    Route::post('/users/{user}/contact', [\App\Http\Controllers\Admin\AdminUsersController::class, 'sendContact'])->name('admin.users.sendContact');
+
+    // Admin notifications
+    Route::get('/notifications', [\App\Http\Controllers\Admin\AdminNotificationsController::class, 'index'])->name('admin.notifications');
+
+    // Admin products
+    Route::get('/products', [\App\Http\Controllers\Admin\AdminProductsController::class, 'index'])->name('admin.products');
+
+    // Admin profile
+    Route::get('/profile', [\App\Http\Controllers\Admin\AdminProfileController::class, 'index'])->name('admin.profile');
+
+    // Admin settings
+    Route::get('/settings', [\App\Http\Controllers\Admin\AdminSettingsController::class, 'index'])->name('admin.settings');
+
+    // Admin supermarket management
+    Route::get('/supermarkets', [\App\Http\Controllers\Admin\SupermarketAdminController::class, 'index'])->name('admin.supermarkets.index');
+    Route::get('/supermarkets/{supermarket}', [\App\Http\Controllers\Admin\SupermarketAdminController::class, 'show'])->name('admin.supermarkets.show');
+    Route::post('/supermarkets/{supermarket}/approve', [\App\Http\Controllers\Admin\SupermarketAdminController::class, 'approve'])->name('admin.supermarkets.approve');
+    Route::post('/supermarkets/{supermarket}/reject', [\App\Http\Controllers\Admin\SupermarketAdminController::class, 'reject'])->name('admin.supermarkets.reject');
 });
 
 Route::get('/postprice', [PostpriceController::class, 'index'])->middleware(['auth'])->name('postprice.index');
@@ -72,22 +101,45 @@ Route::get('/bites', [BiteController::class, 'index'])->name('bites.index');
 Route::get('/bites/chef/{chef}', [BiteController::class, 'chef'])->name('bites.chef');
 Route::get('/bites/food/{food}', [BiteController::class, 'food'])->name('bites.food');
 
+Route::get('/store', [ProductsController::class, 'showStore'])->name('store');
+Route::get('/store/supermarket/{supermarket}', [ProductsController::class, 'showSupermarket'])->name('supermarket.products');
+Route::get('/products/{product}', [ProductsController::class, 'show'])->name('products.show');
 
+// Cart routes
+Route::get('/cart', [App\Http\Controllers\CartController::class, 'index'])->name('cart.index');
+Route::get('/cart', [App\Http\Controllers\CartController::class, 'index'])->name('cart.show');
+Route::post('/cart', [App\Http\Controllers\CartController::class, 'add'])->name('cart.add');
+Route::put('/cart/{cart}', [App\Http\Controllers\CartController::class, 'update'])->name('cart.update');
+Route::delete('/cart/{cart}', [App\Http\Controllers\CartController::class, 'remove'])->name('cart.remove');
+Route::delete('/cart', [App\Http\Controllers\CartController::class, 'clear'])->name('cart.clear');
+Route::get('/cart/count', [App\Http\Controllers\CartController::class, 'count'])->name('cart.count');
 
-Route::prefix('/user')->middleware(['auth'])->group(function () {
+Route::prefix('/user')->middleware(['auth'])->name('user.')->group(function () {
 
-    Route::resource('/products', ProductsController::class);
+    // Supermarket owner can only manage products with an approved supermarket
+    Route::middleware('verified.supermarket')->group(function () {
+        Route::resource('/products', ProductsController::class, ['only' => ['index', 'create', 'store', 'edit', 'update', 'destroy']]);
+    });
 
-    Route::get('/index', [UserController::class, 'index'])->name('user.index');
+    Route::get('/index', [UserController::class, 'index'])->name('index');
 
-    Route::get('/products-list', [UserController::class, 'products'])->name('user.products');
+    Route::get('/products-list', [UserController::class, 'products'])->name('products');
     Route::post('/products/pay', [CheckoutController::class, 'pay'])->name('products.pay');
     Route::get('/payment/callback', [CheckoutController::class, 'handle_Callback'])->name('payment.callback');
-    Route::get('/orders', [OrdersController::class, 'index'])->name('user.orders');
+    Route::get('/orders', [OrdersController::class, 'index'])->name('orders');
     
     Route::get('/profile', [UserController::class, 'profile'])->name('profile.index');
 });
 
+// Supermarket routes
+Route::middleware('auth')->group(function () {
+    Route::get('/supermarket/register', [\App\Http\Controllers\SupermarketController::class, 'create'])->name('supermarket.create');
+    Route::post('/supermarket', [\App\Http\Controllers\SupermarketController::class, 'store'])->name('supermarket.store');
+    Route::get('/supermarket/dashboard', [\App\Http\Controllers\SupermarketController::class, 'dashboard'])->name('supermarket.dashboard');
+});
 
+// Public supermarket view (approved only, or owner can preview)
+Route::get('/supermarket/{supermarket}', [\App\Http\Controllers\SupermarketController::class, 'show'])->name('supermarket.show');
 
 require __DIR__.'/auth.php';
+          

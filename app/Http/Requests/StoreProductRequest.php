@@ -11,7 +11,9 @@ class StoreProductRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return false;
+        // authenticated users with a registered supermarket can create products
+        // (they'll be hidden from public until supermarket is approved)
+        return auth()->check() && auth()->user()->supermarket;
     }
 
     /**
@@ -22,7 +24,12 @@ class StoreProductRequest extends FormRequest
     public function rules(): array
     {
         return [
-            //
+            'name' => ['required', 'string', 'max:255'],
+            'description' => ['nullable', 'string'],
+            'price' => ['required', 'numeric', 'min:0'],
+            'category' => ['required', 'in:food,grocery'],
+            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png', 'max:10240'],
+            'stock' => ['nullable', 'integer', 'min:0'],
         ];
     }
 }
