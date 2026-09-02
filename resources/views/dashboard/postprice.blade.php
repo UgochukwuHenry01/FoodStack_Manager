@@ -11,7 +11,7 @@
                 <button id="sidebarToggle" aria-expanded="false" aria-controls="sidebar" role="button" class="md:hidden inline-flex items-center justify-center p-2 rounded-md text-gray-600 hover:bg-gray-100" aria-label="Toggle sidebar">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
                 </button>
-                <h1 class="text-2xl font-bold text-blue-600">FoodStack Blog</h1>
+                <h1 class="text-2xl font-bold text-blue-600">MarketCore Blog</h1>
             </div>
             <div class="hidden md:flex items-center space-x-4">
                 <a href="{{ route('dashboard') }}" class="text-blue-600 hover:text-blue-800">Dashboard</a>

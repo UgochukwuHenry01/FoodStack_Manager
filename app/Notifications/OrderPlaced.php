@@ -42,7 +42,7 @@ class OrderPlaced extends Notification
                     ->line('Quantity: ' . $this->order->quantity)
                     ->line('Total: ₦' . number_format($this->order->total_price, 2))
                     ->action('View Orders', url('/admin/orders'))
-                    ->line('Thank you for using FoodStack Manager!');
+                    ->line('Thank you for using MarketCore Manager!');
     }
 
     public function toArray($notifiable)

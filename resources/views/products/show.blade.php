@@ -18,7 +18,7 @@
                 <div class="space-y-4">
                     <div class="aspect-square bg-gray-200 rounded-xl overflow-hidden">
                         @if($product->image)
-                            <img src="{{ asset('storage/' . $product->image) }}" alt="{{ $product->name }}" class="w-full h-full object-cover">
+                            <img src="{{ Storage::url($product->image) }}" alt="{{ $product->name }}" class="w-full h-full object-cover">
                         @else
                             <div class="w-full h-full flex items-center justify-center text-gray-400">
                                 <svg class="w-32 h-32" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -193,7 +193,7 @@
                 <div class="bg-white rounded-xl shadow-md overflow-hidden hover:shadow-xl transition-shadow">
                     <div class="h-48 bg-gray-200">
                         @if($related->image)
-                            <img src="{{ asset('storage/' . $related->image) }}" alt="{{ $related->name }}" class="w-full h-full object-cover">
+                            <img src="{{ Storage::url($related->image) }}" alt="{{ $related->name }}" class="w-full h-full object-cover">
                         @else
                             <div class="w-full h-full flex items-center justify-center text-gray-400">
                                 <svg class="w-16 h-16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -247,7 +247,7 @@
 @section('scripts')
 <script>
     // Cart Management
-    let cart = JSON.parse(localStorage.getItem('foodstack_cart') || '[]');
+    let cart = JSON.parse(localStorage.getItem('cart') || '[]');
 
     function updateCartDisplay() {
         const cartItems = document.getElementById('cartItems');
@@ -318,7 +318,8 @@
         } else {
             cart.push({ id, name, price, image, qty });
         }
-        localStorage.setItem('foodstack_cart', JSON.stringify(cart));
+        localStorage.setItem('cart', JSON.stringify(cart));
+        window.dispatchEvent(new Event('marketcore:cart-updated'));
         updateCartDisplay();
         
         // Show feedback
@@ -339,7 +340,8 @@
         } else {
             cart.push({ id, name, price, image, qty: 1 });
         }
-        localStorage.setItem('foodstack_cart', JSON.stringify(cart));
+        localStorage.setItem('cart', JSON.stringify(cart));
+        window.dispatchEvent(new Event('marketcore:cart-updated'));
         updateCartDisplay();
         
         // Show feedback
@@ -359,14 +361,16 @@
             if (cart[index].qty <= 0) {
                 cart.splice(index, 1);
             }
-            localStorage.setItem('foodstack_cart', JSON.stringify(cart));
+            localStorage.setItem('cart', JSON.stringify(cart));
+            window.dispatchEvent(new Event('marketcore:cart-updated'));
             updateCartDisplay();
         }
     }
 
     function removeFromCart(index) {
         cart.splice(index, 1);
-        localStorage.setItem('foodstack_cart', JSON.stringify(cart));
+        localStorage.setItem('cart', JSON.stringify(cart));
+        window.dispatchEvent(new Event('marketcore:cart-updated'));
         updateCartDisplay();
     }
 
@@ -380,7 +384,7 @@
             alert('Your cart is empty!');
             return;
         }
-        localStorage.setItem('foodstack_cart_checkout', JSON.stringify(cart));
+        localStorage.setItem('cart', JSON.stringify(cart));
         window.location.href = '{{ route("user.index") }}?checkout=1';
     }
 

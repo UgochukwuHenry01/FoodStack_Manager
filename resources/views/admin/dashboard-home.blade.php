@@ -41,7 +41,7 @@
                 {
                     image: 'images/foodstak.jpg',
                     alt: 'Admin Overview',
-                    title: 'FoodStack Admin Dashboard',
+                    title: 'MarketCore Admin Dashboard',
                     description: 'Monitor your platform performance and manage operations efficiently.'
                 },
                 {
@@ -87,7 +87,7 @@
         <!-- Welcome Banner -->
         <div class="bg-gradient-to-r from-blue-600 to-indigo-700 rounded-lg shadow-lg p-6 mb-6">
             <h1 class="text-2xl font-bold text-white mb-2">Welcome to Admin Dashboard!</h1>
-            <p class="text-blue-100">Manage your FoodStack platform from here. Monitor activities, manage users, and oversee operations.</p>
+            <p class="text-blue-100">Manage your MarketCore platform from here. Monitor activities, manage users, and oversee operations.</p>
         </div>
 
         <!-- Stats Overview -->
@@ -181,12 +181,6 @@
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6 mb-8">
             <h2 class="text-xl font-bold text-gray-800 dark:text-white mb-4">Quick Actions</h2>
             <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4">
-                <a href="{{ route('admin.chefs.index') }}" class="flex flex-col items-center p-4 bg-blue-50 dark:bg-blue-900 rounded-lg hover:bg-blue-100 dark:hover:bg-blue-800 transition">
-                    <svg class="w-8 h-8 text-blue-600 dark:text-blue-400 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                    </svg>
-                    <span class="text-sm font-medium text-gray-700 dark:text-gray-300">Chef Approvals</span>
-                </a>
                 <a href="{{ route('admin.orders') }}" class="flex flex-col items-center p-4 bg-green-50 dark:bg-green-900 rounded-lg hover:bg-green-100 dark:hover:bg-green-800 transition">
                     <svg class="w-8 h-8 text-green-600 dark:text-green-400 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
@@ -273,39 +267,6 @@
                 <a href="{{ route('admin.orders') }}" class="mt-4 inline-block text-blue-600 hover:text-blue-800 font-medium">View All Orders →</a>
             </div>
 
-            <!-- Pending Chef Approvals -->
-            <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6">
-                <h2 class="text-xl font-bold text-gray-800 dark:text-white mb-4">Pending Chef Approvals</h2>
-                <div class="space-y-4">
-                    <div class="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
-                        <div class="flex items-center space-x-3">
-                            <img src="https://ui-avatars.com/api/?name=Chef+1&background=random" alt="Chef" class="w-10 h-10 rounded-full">
-                            <div>
-                                <p class="font-medium text-gray-800 dark:text-white">Chef David</p>
-                                <p class="text-sm text-gray-500 dark:text-gray-400">Specializing in Nigerian cuisine</p>
-                            </div>
-                        </div>
-                        <div class="flex space-x-2">
-                            <button class="px-3 py-1 bg-green-600 text-white rounded hover:bg-green-700">Approve</button>
-                            <button class="px-3 py-1 bg-red-600 text-white rounded hover:bg-red-700">Reject</button>
-                        </div>
-                    </div>
-                    <div class="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
-                        <div class="flex items-center space-x-3">
-                            <img src="https://ui-avatars.com/api/?name=Chef+2&background=random" alt="Chef" class="w-10 h-10 rounded-full">
-                            <div>
-                                <p class="font-medium text-gray-800 dark:text-white">Chef Sarah</p>
-                                <p class="text-sm text-gray-500 dark:text-gray-400">Pastry specialist</p>
-                            </div>
-                        </div>
-                        <div class="flex space-x-2">
-                            <button class="px-3 py-1 bg-green-600 text-white rounded hover:bg-green-700">Approve</button>
-                            <button class="px-3 py-1 bg-red-600 text-white rounded hover:bg-red-700">Reject</button>
-                        </div>
-                    </div>
-                </div>
-                <a href="{{ route('admin.chefs.index') }}" class="mt-4 inline-block text-blue-600 hover:text-blue-800 font-medium">View All Chefs →</a>
-            </div>
         </div>
 
         <!-- Recent Users & Price Updates -->

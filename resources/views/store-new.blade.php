@@ -232,7 +232,7 @@
                         <!-- Product Image -->
                         <div class="h-48 bg-gray-200 relative overflow-hidden">
                             @if($product->image)
-                                <img src="{{ asset('storage/' . $product->image) }}" alt="{{ $product->name }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                                <img src="{{ Storage::url($product->image) }}" alt="{{ $product->name }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
                             @else
                                 <div class="w-full h-full flex items-center justify-center text-gray-400">
                                     <svg class="w-20 h-20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -378,7 +378,7 @@
 @section('scripts')
 <script>
     // Cart Management
-    let cart = JSON.parse(localStorage.getItem('foodstack_cart') || '[]');
+    let cart = JSON.parse(localStorage.getItem('cart') || '[]');
 
     function updateCartDisplay() {
         const cartItems = document.getElementById('cartItems');
@@ -435,7 +435,7 @@
         } else {
             cart.push({ id, name, price, image, qty: 1 });
         }
-        localStorage.setItem('foodstack_cart', JSON.stringify(cart));
+        localStorage.setItem('cart', JSON.stringify(cart));
         updateCartDisplay();
         
         // Show feedback
@@ -455,14 +455,14 @@
             if (cart[index].qty <= 0) {
                 cart.splice(index, 1);
             }
-            localStorage.setItem('foodstack_cart', JSON.stringify(cart));
+            localStorage.setItem('cart', JSON.stringify(cart));
             updateCartDisplay();
         }
     }
 
     function removeFromCart(index) {
         cart.splice(index, 1);
-        localStorage.setItem('foodstack_cart', JSON.stringify(cart));
+        localStorage.setItem('cart', JSON.stringify(cart));
         updateCartDisplay();
     }
 
@@ -477,7 +477,7 @@
             return;
         }
         // Store cart in session for checkout
-        localStorage.setItem('foodstack_cart_checkout', JSON.stringify(cart));
+        localStorage.setItem('cart', JSON.stringify(cart));
         window.location.href = '{{ route("user.index") }}?checkout=1';
     }
 

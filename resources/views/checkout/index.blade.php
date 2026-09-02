@@ -80,7 +80,7 @@
                             <div class="py-4 flex items-center gap-4">
                                 <div class="w-16 h-16 bg-gray-200 rounded-lg overflow-hidden flex-shrink-0">
                                     @if($cart->product && $cart->product->image)
-                                        <img src="{{ asset('storage/' . $cart->product->image) }}" alt="{{ $cart->product->name }}" class="w-full h-full object-cover">
+                                        <img src="{{ Storage::url($cart->product->image) }}" alt="{{ $cart->product->name }}" class="w-full h-full object-cover">
                                     @else
                                         <div class="w-full h-full flex items-center justify-center text-gray-400">
                                             <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -124,7 +124,7 @@
                         </div>
 
                         <!-- Hidden cart data for payment -->
-                        <input type="hidden" name="cart" id="cartData" value="">
+                        <input type="hidden" name="cart" id="cartData" value="{{ $carts->map(fn ($cart) => ['id' => $cart->product_id, 'name' => $cart->product->name ?? 'Product', 'price' => $cart->product->price ?? 0, 'image' => $cart->product->image ?? null, 'qty' => $cart->quantity])->toJson() }}">
 
                         <button type="submit" onclick="prepareCheckout(event)" 
                             class="w-full bg-green-500 hover:bg-green-600 text-white py-3 rounded-lg font-semibold transition-colors flex items-center justify-center gap-2">
@@ -156,35 +156,42 @@
 <script>
     function prepareCheckout(event) {
         event.preventDefault();
-        
-        // Get cart data from localStorage
-        let cart = JSON.parse(localStorage.getItem('foodstack_cart') || '[]');
-        
+
+        const form = document.getElementById('checkoutForm');
+        const button = form.querySelector('button[type="submit"]');
+        const cart = JSON.parse(document.getElementById('cartData').value || '[]');
+
         if (cart.length === 0) {
-            // If localStorage is empty, try to get from server
-            fetch('/cart', {
-                headers: {
-                    'X-CSRF-TOKEN': document.querySelector('input[name="_token"]').value
-                }
-            })
-            .then(response => response.text())
-            .then(html => {
-                // If no cart items, show error
-                alert('Your cart is empty. Please add items to your cart first.');
-                window.location.href = '/cart';
-            })
-            .catch(() => {
-                alert('Your cart is empty. Please add items to your cart first.');
-                window.location.href = '/cart';
-            });
+            alert('Your cart is empty. Please add items to your cart first.');
+            window.location.href = '{{ route('cart.index') }}';
             return;
         }
-        
-        // Set cart data to hidden input
-        document.getElementById('cartData').value = JSON.stringify(cart);
-        
-        // Submit the form
-        document.getElementById('checkoutForm').submit();
+        button.disabled = true;
+        button.classList.add('opacity-60', 'cursor-not-allowed');
+
+        fetch(form.action, {
+            method: 'POST',
+            headers: {
+                'Accept': 'application/json',
+                'X-CSRF-TOKEN': form.querySelector('input[name="_token"]').value
+            },
+            body: new FormData(form)
+        })
+            .then(async response => {
+                const data = await response.json();
+                if (!response.ok) {
+                    throw new Error(data.message || 'Payment initialization failed.');
+                }
+                if (!data.authorization_url) {
+                    throw new Error('Paystack did not return a checkout URL.');
+                }
+                window.location.href = data.authorization_url;
+            })
+            .catch(error => {
+                alert(error.message);
+                button.disabled = false;
+                button.classList.remove('opacity-60', 'cursor-not-allowed');
+            });
     }
 </script>
 @endsection

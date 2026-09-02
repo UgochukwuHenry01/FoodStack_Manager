@@ -1,12 +1,22 @@
 @extends('layouts.app')
 
 @section('content')
-    <div class="min-h-screen bg-gray-50 py-8">
+    <div class="min-h-screen bg-green-50 py-8">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <!-- Page Header -->
-            <div class="mb-8">
-                <h1 class="text-3xl font-bold text-gray-800">Shopping Cart</h1>
-                <p class="text-gray-500 mt-2">Review your items before checkout</p>
+            <div class="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+                <div>
+                    <h1 class="text-3xl font-bold tracking-tight text-green-950">Your Shopping Cart</h1>
+                <p class="text-green-800/70 mt-2">Review your items before secure checkout.</p>
+                </div>
+                @if (Auth::check() && $carts->isNotEmpty())
+                    <button type="button" onclick="clearCart()" class="inline-flex items-center justify-center gap-2 self-start rounded-lg border border-green-200 bg-white px-4 py-2 text-sm font-semibold text-green-800 shadow-sm hover:border-green-400 hover:bg-green-50 sm:self-auto">
+                        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                        </svg>
+                        Clear cart
+                    </button>
+                @endif
             </div>
 
             @if (!Auth::check())
@@ -18,7 +28,7 @@
 
                     <!-- Empty Cart State -->
                     <div id="guest-cart-empty" class="hidden">
-                        <div class="bg-white rounded-xl shadow-md p-12 text-center">
+                        <div class="bg-white border border-green-100 rounded-2xl shadow-lg p-12 text-center">
                             <svg class="w-24 h-24 text-gray-300 mx-auto mb-4" fill="none" stroke="currentColor"
                                 viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
@@ -36,7 +46,7 @@
                 </div>
             @elseif($carts->isEmpty())
                 <!-- Logged in but empty -->
-                <div class="bg-white rounded-xl shadow-md p-12 text-center">
+                <div class="bg-white border border-green-100 rounded-2xl shadow-lg p-12 text-center">
                     <svg class="w-24 h-24 text-gray-300 mx-auto mb-4" fill="none" stroke="currentColor"
                         viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
@@ -55,9 +65,9 @@
                 <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
                     <!-- Cart Items -->
                     <div class="lg:col-span-2">
-                        <div class="bg-white rounded-xl shadow-md overflow-hidden">
-                            <div class="p-6 border-b border-gray-200">
-                                <h2 class="text-lg font-semibold text-gray-800">{{ $carts->count() }} Item(s) in Cart</h2>
+                        <div class="bg-white border border-green-100 rounded-2xl shadow-lg overflow-hidden">
+                            <div class="p-6 border-b border-green-100 bg-green-50/60">
+                                <h2 class="text-lg font-semibold text-green-950">{{ $carts->sum('quantity') }} Item(s) in Cart</h2>
                             </div>
 
                             <div class="divide-y divide-gray-200">
@@ -67,7 +77,7 @@
                                         <div
                                             class="w-full sm:w-24 h-24 bg-gray-200 rounded-lg overflow-hidden flex-shrink-0">
                                             @if ($cart->product && $cart->product->image)
-                                                <img src="{{ asset('storage/' . $cart->product->image) }}"
+                                                <img src="{{ Storage::url($cart->product->image) }}"
                                                     alt="{{ $cart->product->name }}" class="w-full h-full object-cover">
                                             @else
                                                 <div class="w-full h-full flex items-center justify-center text-gray-400">
@@ -148,7 +158,7 @@
                                 @endforeach
                             </div>
 
-                            <div class="p-6 bg-gray-50">
+                            <div class="p-6 bg-green-50/60">
                                 <a href="{{ route('store') }}"
                                     class="text-green-600 hover:text-green-700 font-medium flex items-center gap-2">
                                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -163,8 +173,8 @@
 
                     <!-- Order Summary -->
                     <div class="lg:col-span-1">
-                        <div class="bg-white rounded-xl shadow-md p-6 sticky top-24">
-                            <h2 class="text-lg font-semibold text-gray-800 mb-4">Order Summary</h2>
+                        <div class="bg-white border border-green-100 rounded-2xl shadow-lg p-6 sticky top-24">
+                            <h2 class="text-lg font-semibold text-green-950 mb-4">Order Summary</h2>
 
                             <div class="space-y-3 mb-6">
                                 <div class="flex justify-between text-gray-600">
@@ -210,6 +220,12 @@
     <script>
         // Cart localStorage key
         const CART_KEY = 'cart';
+
+        @if (request('payment') === 'success')
+            localStorage.removeItem('cart');
+            localStorage.removeItem('foodstack_cart');
+            localStorage.removeItem('foodstack_cart_checkout');
+        @endif
 
         // For guests, load cart from localStorage
         @if (!Auth::check())
@@ -347,12 +363,82 @@
 
             function updateGuestQty(index, change) {
                 let cart = JSON.parse(localStorage.getItem(CART_KEY) || '[]');
+                if (!cart[index]) return;
                 cart[index].qty += change;
                 if (cart[index].qty < 1) cart[index].qty = 1;
                 localStorage.setItem(CART_KEY, JSON.stringify(cart));
+                loadGuestCart();
+                window.dispatchEvent(new Event('marketcore:cart-updated'));
 
             }
-            
+
+            function setGuestQty(index, quantity) {
+                let cart = JSON.parse(localStorage.getItem(CART_KEY) || '[]');
+                cart[index].qty = Math.max(1, Number(quantity));
+                localStorage.setItem(CART_KEY, JSON.stringify(cart));
+                loadGuestCart();
+                window.dispatchEvent(new Event('marketcore:cart-updated'));
+            }
+
+            function removeGuestItem(index) {
+                let cart = JSON.parse(localStorage.getItem(CART_KEY) || '[]');
+                cart.splice(index, 1);
+                localStorage.setItem(CART_KEY, JSON.stringify(cart));
+                loadGuestCart();
+                window.dispatchEvent(new Event('marketcore:cart-updated'));
+            }
             @endif
+            
+            function updateQuantity(cartId, change) {
+                const row = document.querySelector(`[data-cart-id="${cartId}"]`);
+                const input = row?.querySelector('.cart-qty-input');
+                if (!input) return;
+
+                sendCartRequest(`/cart/${cartId}`, 'PUT', {
+                    quantity: Math.max(1, Number(input.value) + change)
+                }).then(() => window.location.reload());
+            }
+
+            function setQuantity(cartId, quantity) {
+                sendCartRequest(`/cart/${cartId}`, 'PUT', {
+                    quantity: Math.max(1, Number(quantity))
+                }).then(() => window.location.reload());
+            }
+
+            function removeFromCart(cartId) {
+                sendCartRequest(`/cart/${cartId}`, 'DELETE').then(() => window.location.reload());
+            }
+
+            function clearCart() {
+                if (!window.confirm('Remove all items from your cart?')) return;
+                sendCartRequest('{{ route('cart.clear') }}', 'DELETE').then(() => window.location.reload());
+            }
+
+            function sendCartRequest(url, method, payload = null) {
+                const options = {
+                    method,
+                    headers: {
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                        'Accept': 'application/json'
+                    }
+                };
+
+                if (payload) {
+                    options.headers['Content-Type'] = 'application/json';
+                    options.body = JSON.stringify(payload);
+                }
+
+                return fetch(url, options).then(async response => {
+                    const data = await response.json().catch(() => ({}));
+                    if (!response.ok || data.success === false) {
+                        throw new Error(data.message || 'Cart update failed.');
+                    }
+                    window.dispatchEvent(new Event('marketcore:cart-updated'));
+                    return data;
+                }).catch(error => {
+                    alert(error.message);
+                    throw error;
+                });
+            }
     </script>
 @endsection

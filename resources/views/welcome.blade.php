@@ -3,10 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>FoodStack Manager</title>
+    <title>MarketCore Manager</title>
 
-    <meta name="description" content="FoodStack Manager — real-time food price tracking, food updates, Delicious Bite content, and marketplace integration.">
-    <meta property="og:title" content="FoodStack Manager">
+    <meta name="description" content="MarketCore Manager - real-time food price tracking, food updates, Delicious Bite content, and marketplace integration.">
+    <meta property="og:title" content="MarketCore Manager">
     <meta property="og:description" content="Real-time food price tracking and marketplace insights.">
     <meta property="og:image" content="{{ asset('images/og-image.svg') }}">
     <meta property="og:type" content="website">
@@ -19,7 +19,7 @@
         {!! str_replace(['"context":', '"type":'], ['"@context":', '"@type":'], json_encode([
             'context' => 'https://schema.org',
             'type' => 'Organization',
-            'name' => 'FoodStack Manager',
+            'name' => 'MarketCore Manager',
             'url' => url('/'),
             'logo' => asset('images/logo.svg'),
             'sameAs' => []
@@ -31,20 +31,20 @@
 
 <body class="min-h-screen bg-white text-gray-900">
 
-    <a href="#main" class="sr-only focus:not-sr-only focus:inline-block px-4 py-2 bg-red-600 text-black rounded-md">Skip to main content</a>
+    <a href="#main" class="sr-only focus:not-sr-only focus:inline-block px-4 py-2 bg-green-600 text-white rounded-md">Skip to main content</a>
 
     <!-- HERO SECTION -->
     <section id="main" role="main" class="relative min-h-screen flex items-center justify-center bg-cover bg-center bg-no-repeat" style="background-image: url('{{ asset('images/sharon-pittaway-KUZnfk-2DSQ-unsplash.jpg') }}');">
-        <div class="absolute inset-0 bg-black bg-opacity-50"></div>
+        <div class="absolute inset-0 bg-green-950/75"></div>
         <div class="relative z-10 text-center px-4 sm:px-6 max-w-6xl mx-auto">
             <!-- Logo/Brand -->
             <div class="mb-8">
-                <img src="{{ asset('images/logo.svg') }}" alt="FoodStack Manager Logo" class="w-20 h-20 mx-auto mb-4 opacity-90">
+                <img src="{{ asset('images/logo.svg') }}" alt="MarketCore Manager Logo" class="w-20 h-20 mx-auto mb-4 opacity-90">
             </div>
 
             <!-- Main Headline -->
             <h1 class="text-4xl sm:text-6xl md:text-8xl font-extrabold text-white mb-6 leading-tight">
-                Welcome to <span class="text-green-400">FoodStack Manager</span>
+                Welcome to <span class="text-green-400">MarketCore Manager</span>
             </h1>
 
             <!-- Subheadline -->
@@ -122,7 +122,7 @@
                     </a>
                     <form method="POST" action="{{ route('logout') }}" class="inline">
                         @csrf
-                        <button type="submit" class="px-8 sm:px-10 py-4 sm:py-5 bg-transparent border-2 border-green-400 text-white font-bold text-lg rounded-full shadow-xl hover:bg-green-400 hover:text-black focus:outline-none focus:ring-4 focus:ring-green-400 transition-all duration-300">
+                        <button type="submit" class="px-8 sm:px-10 py-4 sm:py-5 bg-transparent border-2 border-green-400 text-white font-bold text-lg rounded-full shadow-xl hover:bg-green-400 hover:text-green-950 focus:outline-none focus:ring-4 focus:ring-green-400 transition-all duration-300">
                             Logout
                         </button>
                     </form>

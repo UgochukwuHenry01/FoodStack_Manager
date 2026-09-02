@@ -137,7 +137,7 @@
                             <!-- Product Image -->
                             <div class="h-48 bg-gray-200 relative overflow-hidden">
                                 @if($product->image)
-                                    <img src="{{ asset('storage/' . $product->image) }}" alt="{{ $product->name }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                                    <img src="{{ Storage::url($product->image) }}" alt="{{ $product->name }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
                                 @else
                                     <div class="w-full h-full flex items-center justify-center text-gray-400">
                                         <svg class="w-20 h-20" fill="none" stroke="currentColor" viewBox="0 0 24 24">

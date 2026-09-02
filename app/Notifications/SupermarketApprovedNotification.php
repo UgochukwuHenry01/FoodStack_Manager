@@ -32,6 +32,6 @@ class SupermarketApprovedNotification extends Notification implements ShouldQueu
             ->line('Great news! Your supermarket "' . $this->supermarket->name . '" has been approved.')
             ->line('You can now start adding products to your store.')
             ->action('Go to Dashboard', url(route('dashboard')))
-            ->line('Thank you for using FoodStack!');
+            ->line('Thank you for using MarketCore Manager!');
     }
 }

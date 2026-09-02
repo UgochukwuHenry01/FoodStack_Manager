@@ -45,7 +45,7 @@
                             {
                                 image: 'images/foodstak.jpg',
                                 alt: 'Fresh Nigerian Food',
-                                title: 'Welcome to FoodStack Manager',
+                                title: 'Welcome to MarketCore Manager',
                                 description: 'Empowering Nigerians with smart food management tools for better living.'
                             },
                             {
@@ -295,7 +295,7 @@
             <!-- Call to Action -->
             <div class="bg-blue-600 text-white rounded-lg shadow-lg p-8 text-center">
                 <h2 class="text-3xl font-bold mb-4">Ready to Transform Your Food Experience?</h2>
-                <p class="text-xl mb-6">Join thousands of Nigerians using FoodStack Manager to track prices, order meals, and shop smarter.</p>
+                <p class="text-xl mb-6">Join thousands of Nigerians using MarketCore Manager to track prices, order meals, and shop smarter.</p>
                 <a href="#" class="bg-white text-blue-600 px-8 py-4 rounded-full font-semibold hover:bg-gray-100 transition">Get Started Today</a>
             </div>
 

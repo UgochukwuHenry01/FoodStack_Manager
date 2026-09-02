@@ -19,7 +19,7 @@ class HomeController extends Controller
             [
                 'name' => 'Aisha Bello',
                 'title' => 'Market Trader',
-                'quote' => "FoodStack helped me track prices and saved me weekly on purchases.",
+                'quote' => "MarketCore helped me track prices and saved me weekly on purchases.",
                 'avatar' => asset('images/testimonial-placeholder.svg')
             ],
             [

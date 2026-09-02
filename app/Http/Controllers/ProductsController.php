@@ -231,7 +231,8 @@ class ProductsController extends Controller
         $products = $query->paginate(12);
         $vendors = User::whereIn('id', $approvedVendorIds)->get();
         $categories = Product::whereIn('user_id', $approvedVendorIds)->distinct()->pluck('category')->filter()->values();
+        $approvedSupermarkets = Supermarket::where('is_approved', true)->with('user')->get();
 
-        return view('store', compact('products', 'vendors', 'categories', 'supermarket'));
+        return view('store', compact('products', 'vendors', 'categories', 'supermarket', 'approvedSupermarkets'));
     }
 }

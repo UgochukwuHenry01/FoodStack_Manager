@@ -33,12 +33,12 @@ class WelcomeNotification extends Notification implements ShouldQueue
     public function toMail($notifiable)
     {
         return (new MailMessage)
-                    ->subject('Welcome to FoodStack Manager!')
+                    ->subject('Welcome to MarketCore Manager!')
                     ->greeting('Hello ' . $notifiable->name . '!')
-                    ->line('Thank you for registering with FoodStack Manager. Your account has been created successfully.')
+                    ->line('Thank you for registering with MarketCore Manager. Your account has been created successfully.')
                     ->line('You can now browse our store, place orders, and connect with chefs.')
                     ->action('Visit Store', url('/store'))
                     ->line('If you have any questions, feel free to contact us.')
-                    ->salutation('Best regards, FoodStack Manager Team');
+                    ->salutation('Best regards, MarketCore Manager Team');
     }
 }

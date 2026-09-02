@@ -1,3 +1,46 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+	:root {
+		--market-green-900: #14532d;
+		--market-green-700: #15803d;
+		--market-green-600: #16a34a;
+		--market-green-100: #dcfce7;
+		--market-green-50: #f0fdf4;
+		--market-ink: #163528;
+	}
+
+	body {
+		background-color: #f7fcf8;
+		color: var(--market-ink);
+	}
+
+	a,
+	button,
+	input,
+	select,
+	textarea {
+		transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+	}
+}
+
+@layer components {
+	.market-panel {
+		border: 1px solid #d9f0df;
+		background: #ffffff;
+		box-shadow: 0 12px 30px rgba(20, 83, 45, 0.08);
+	}
+
+	.market-button {
+		background: var(--market-green-700);
+		color: #ffffff;
+		box-shadow: 0 8px 18px rgba(21, 128, 61, 0.18);
+	}
+
+	.market-button:hover {
+		background: var(--market-green-900);
+		box-shadow: 0 10px 22px rgba(20, 83, 45, 0.24);
+	}
+}

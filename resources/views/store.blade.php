@@ -5,7 +5,7 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         <!-- Floating Cart Button -->
-        <a href="{{ route('cart.show') }}" id="floatingCartBtn" class="fixed z-50 bottom-8 right-8 bg-green-600 hover:bg-green-700 text-white rounded-full shadow-lg flex items-center px-5 py-3 text-lg font-bold transition-all duration-300" style="min-width:56px; min-height:56px;">
+        <a href="{{ route('cart.index') }}" id="floatingCartBtn" class="hidden md:flex fixed z-50 bottom-8 right-8 bg-green-600 hover:bg-green-700 text-white rounded-full shadow-lg items-center px-5 py-3 text-lg font-bold transition-all duration-300" style="min-width:56px; min-height:56px;">
             <svg class="w-7 h-7 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13l-1.35 2.7A2 2 0 008.48 19h7.04a2 2 0 001.83-1.3L17 13M7 13h10"></path>
             </svg>
@@ -31,17 +31,17 @@
                 Trusted Supermarkets
             </h2>
             <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4">
-                @foreach($approvedSupermarkets as $supermarket)
-                <a href="{{ route('supermarket.products', $supermarket->id) }}" class="bg-white border-2 border-gray-100 hover:border-green-400 rounded-xl p-4 text-center transition-all duration-300 hover:shadow-lg group">
-                    @if($supermarket->logo)
-                        <img src="{{ asset('storage/' . $supermarket->logo) }}" alt="{{ $supermarket->name }}" class="w-16 h-16 mx-auto rounded-full object-cover mb-2 group-hover:scale-110 transition-transform">
+                @foreach($approvedSupermarkets as $approvedMarket)
+                <a href="{{ route('supermarket.products', $approvedMarket->id) }}" class="bg-white border-2 border-gray-100 hover:border-green-400 rounded-xl p-4 text-center transition-all duration-300 hover:shadow-lg group">
+                    @if($approvedMarket->logo)
+                        <img src="{{ Storage::url($approvedMarket->logo) }}" alt="{{ $approvedMarket->name }}" class="w-16 h-16 mx-auto rounded-full object-cover mb-2 group-hover:scale-110 transition-transform">
                     @else
                         <div class="w-16 h-16 mx-auto rounded-full bg-green-100 flex items-center justify-center mb-2 group-hover:scale-110 transition-transform">
-                            <span class="text-2xl font-bold text-green-600">{{ substr($supermarket->name, 0, 1) }}</span>
+                            <span class="text-2xl font-bold text-green-600">{{ substr($approvedMarket->name, 0, 1) }}</span>
                         </div>
                     @endif
-                    <h3 class="font-semibold text-gray-800 text-sm group-hover:text-green-600 transition-colors truncate">{{ $supermarket->name }}</h3>
-                    <p class="text-xs text-gray-500 mt-1 truncate">{{ $supermarket->address ?? 'View Products' }}</p>
+                    <h3 class="font-semibold text-gray-800 text-sm group-hover:text-green-600 transition-colors truncate">{{ $approvedMarket->name }}</h3>
+                    <p class="text-xs text-gray-500 mt-1 truncate">{{ $approvedMarket->address ?? 'View Products' }}</p>
                     <span class="inline-block mt-2 text-xs bg-green-100 text-green-700 px-2 py-1 rounded-full">
                         <svg class="w-3 h-3 inline mr-1" fill="currentColor" viewBox="0 0 20 20">
                             <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
@@ -61,7 +61,7 @@
                 <div class="bg-white rounded-2xl shadow-md p-6 sticky top-28">
                     <div class="flex items-center justify-between mb-4">
                         <h3 class="font-bold text-lg text-gray-800">Filters</h3>
-                        @if(request()->hasAny(['category', 'supermarket', 'search', 'sort', 'min_price', 'max_price']))
+                        @if(array_filter(request()->query(), fn($value) => $value !== null && $value !== '') || request()->route()?->getName() === 'supermarket.products')
                         <a href="{{ route('store') }}" class="text-sm text-green-600 hover:text-green-700">Clear All</a>
                         @endif
                     </div>
@@ -71,7 +71,7 @@
                         <div>
                             <label class="block text-sm font-medium text-gray-700 mb-1">Search</label>
                             <div class="relative">
-                                <input type="text" name="search" value="{{ request('search') }}" placeholder="Search products..." 
+                                <input type="text" name="search" value="{{ request()->query('search') }}" placeholder="Search products..." 
                                     class="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500">
                                 <svg class="w-5 h-5 text-gray-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
@@ -85,7 +85,7 @@
                             <div class="space-y-2 max-h-48 overflow-y-auto">
                                 @forelse($categories as $category)
                                 <label class="flex items-center">
-                                    <input type="radio" name="category" value="{{ $category }}" {{ request('category') == $category ? 'checked' : '' }} class="text-green-600 focus:ring-green-500">
+                                    <input type="radio" name="category" value="{{ $category }}" {{ request()->query('category') == $category ? 'checked' : '' }} class="text-green-600 focus:ring-green-500">
                                     <span class="ml-2 text-sm text-gray-600">{{ $category }}</span>
                                 </label>
                                 @empty
@@ -94,7 +94,7 @@
                             </div>
                             @if($categories->count() > 0)
                             <label class="flex items-center mt-2">
-                                <input type="radio" name="category" value="" {{ !request('category') ? 'checked' : '' }} class="text-green-600 focus:ring-green-500">
+                                <input type="radio" name="category" value="" {{ !request()->query('category') ? 'checked' : '' }} class="text-green-600 focus:ring-green-500">
                                 <span class="ml-2 text-sm text-gray-600">All Categories</span>
                             </label>
                             @endif
@@ -105,9 +105,9 @@
                             <label class="block text-sm font-medium text-gray-700 mb-2">Supermarket</label>
                             <select name="supermarket" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500">
                                 <option value="">All Supermarkets</option>
-                                @forelse($approvedSupermarkets as $supermarket)
-                                <option value="{{ $supermarket->id }}" {{ request('supermarket') == $supermarket->id ? 'selected' : '' }}>
-                                    {{ $supermarket->name }}
+                                @forelse($approvedSupermarkets as $approvedMarket)
+                                <option value="{{ $approvedMarket->id }}" {{ (request()->query('supermarket') == $approvedMarket->id || (isset($supermarket) && $supermarket->id == $approvedMarket->id)) ? 'selected' : '' }}>
+                                    {{ $approvedMarket->name }}
                                 </option>
                                 @empty
                                 @endforelse
@@ -118,10 +118,10 @@
                         <div>
                             <label class="block text-sm font-medium text-gray-700 mb-2">Price Range (₦)</label>
                             <div class="flex items-center gap-2">
-                                <input type="number" name="min_price" value="{{ request('min_price') }}" placeholder="Min" 
+                                <input type="number" name="min_price" value="{{ request()->query('min_price') }}" placeholder="Min" 
                                     class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 text-sm">
                                 <span class="text-gray-400">-</span>
-                                <input type="number" name="max_price" value="{{ request('max_price') }}" placeholder="Max" 
+                                <input type="number" name="max_price" value="{{ request()->query('max_price') }}" placeholder="Max" 
                                     class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 text-sm">
                             </div>
                         </div>
@@ -131,11 +131,11 @@
                             <label class="block text-sm font-medium text-gray-700 mb-2">Sort By</label>
                             <select name="sort" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500">
                                 <option value="">Default</option>
-                                <option value="newest" {{ request('sort') == 'newest' ? 'selected' : '' }}>Newest First</option>
-                                <option value="price_low" {{ request('sort') == 'price_low' ? 'selected' : '' }}>Price: Low to High</option>
-                                <option value="price_high" {{ request('sort') == 'price_high' ? 'selected' : '' }}>Price: High to Low</option>
-                                <option value="name_asc" {{ request('sort') == 'name_asc' ? 'selected' : '' }}>Name: A to Z</option>
-                                <option value="name_desc" {{ request('sort') == 'name_desc' ? 'selected' : '' }}>Name: Z to A</option>
+                                <option value="newest" {{ request()->query('sort') == 'newest' ? 'selected' : '' }}>Newest First</option>
+                                <option value="price_low" {{ request()->query('sort') == 'price_low' ? 'selected' : '' }}>Price: Low to High</option>
+                                <option value="price_high" {{ request()->query('sort') == 'price_high' ? 'selected' : '' }}>Price: High to Low</option>
+                                <option value="name_asc" {{ request()->query('sort') == 'name_asc' ? 'selected' : '' }}>Name: A to Z</option>
+                                <option value="name_desc" {{ request()->query('sort') == 'name_desc' ? 'selected' : '' }}>Name: Z to A</option>
                             </select>
                         </div>
 
@@ -149,30 +149,30 @@
             <!-- Products Grid -->
             <div class="flex-1">
                 <!-- Active Filters Display -->
-                @if(request()->hasAny(['category', 'supermarket', 'search', 'sort', 'min_price', 'max_price']))
+                @if(array_filter(request()->query(), fn($value) => $value !== null && $value !== ''))
                 <div class="mb-4 flex flex-wrap gap-2">
-                    @if(request('search'))
+                    @if(request()->query('search'))
                     <span class="inline-flex items-center bg-green-100 text-green-700 px-3 py-1 rounded-full text-sm">
-                        Search: "{{ request('search') }}"
-                        <a href="{{ route('store', array_merge(request()->except('search'), ['search' => ''])) }}" class="ml-2 hover:text-green-900">×</a>
+                        Search: "{{ request()->query('search') }}"
+                        <a href="{{ route('store', array_merge(request()->query->all(), ['search' => ''])) }}" class="ml-2 hover:text-green-900">×</a>
                     </span>
                     @endif
-                    @if(request('category'))
+                    @if(request()->query('category'))
                     <span class="inline-flex items-center bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-sm">
-                        Category: {{ request('category') }}
-                        <a href="{{ route('store', array_merge(request()->except('category'), ['category' => ''])) }}" class="ml-2 hover:text-blue-900">×</a>
+                        Category: {{ request()->query('category') }}
+                        <a href="{{ route('store', array_merge(request()->query->all(), ['category' => ''])) }}" class="ml-2 hover:text-blue-900">×</a>
                     </span>
                     @endif
-                    @if(request('supermarket'))
+                    @if(request()->query('supermarket'))
                     <span class="inline-flex items-center bg-purple-100 text-purple-700 px-3 py-1 rounded-full text-sm">
                         Supermarket
-                        <a href="{{ route('store', array_merge(request()->except('supermarket'), ['supermarket' => ''])) }}" class="ml-2 hover:text-purple-900">×</a>
+                        <a href="{{ route('store', array_merge(request()->query->all(), ['supermarket' => ''])) }}" class="ml-2 hover:text-purple-900">×</a>
                     </span>
                     @endif
-                    @if(request('min_price') || request('max_price'))
+                    @if(request()->query('min_price') || request()->query('max_price'))
                     <span class="inline-flex items-center bg-orange-100 text-orange-700 px-3 py-1 rounded-full text-sm">
-                        ₦{{ request('min_price', 0) }} - ₦{{ request('max_price', '∞') }}
-                        <a href="{{ route('store', array_merge(request()->except(['min_price', 'max_price']), ['min_price' => '', 'max_price' => ''])) }}" class="ml-2 hover:text-orange-900">×</a>
+                        ₦{{ request()->query('min_price', 0) }} - ₦{{ request()->query('max_price', '∞') }}
+                        <a href="{{ route('store', array_merge(request()->query->all(), ['min_price' => '', 'max_price' => ''])) }}" class="ml-2 hover:text-orange-900">×</a>
                     </span>
                     @endif
                 </div>
@@ -187,7 +187,7 @@
                     <div class="flex flex-col bg-white border border-gray-200 rounded-2xl shadow-md hover:shadow-2xl hover:border-green-400 transition-all duration-300 group min-h-[28rem] h-full">
                         <div class="h-48 bg-gray-100 relative overflow-hidden rounded-t-2xl flex items-center justify-center">
                             @if($product->image)
-                                <img src="{{ asset('storage/' . $product->image) }}" alt="{{ $product->name }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                                <img src="{{ Storage::url($product->image) }}" alt="{{ $product->name }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
                             @else
                                 <div class="w-full h-full flex items-center justify-center text-gray-400">
                                     <svg class="w-20 h-20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -299,6 +299,12 @@
     // Cart localStorage key
     const CART_KEY = 'cart';
 
+    @if (request('payment') === 'success')
+        localStorage.removeItem('cart');
+        localStorage.removeItem('foodstack_cart');
+        localStorage.removeItem('foodstack_cart_checkout');
+    @endif
+
     // Check if user is logged in
     const isLoggedIn = {{ Auth::check() ? 'true' : 'false' }};
 
@@ -324,6 +330,9 @@
             const mobileCartCount = document.getElementById('mobileCartCount');
             if (mobileCartCount) {
                 mobileCartCount.textContent = count;
+            }
+            if (typeof setGlobalCartCount === 'function') {
+                setGlobalCartCount(count);
             }
         } catch (e) {
             console.warn('Cart read failed', e);
@@ -437,9 +446,8 @@
                 showToast('Product added to cart!');
                 // Update cart count from server response
                 if (data.cart_count !== undefined) {
-                    const cartCountEl = document.getElementById('cartCount');
-                    if (cartCountEl) {
-                        cartCountEl.textContent = data.cart_count;
+                    if (typeof setGlobalCartCount === 'function') {
+                        setGlobalCartCount(data.cart_count);
                     }
                 }
             } else {

@@ -10,12 +10,12 @@
 
                 <div class="mb-4">
                     <label for="site_name" class="block text-sm font-medium text-gray-700">Site Name</label>
-                    <input id="site_name" type="text" name="site_name" value="FoodStack" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm">
+                    <input id="site_name" type="text" name="site_name" value="MarketCore Manager" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm">
                 </div>
 
                 <div class="mb-4">
                     <label for="contact_email" class="block text-sm font-medium text-gray-700">Contact Email</label>
-                    <input id="contact_email" type="email" name="contact_email" value="admin@foodstack.com" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm">
+                    <input id="contact_email" type="email" name="contact_email" value="admin@marketcore.com" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm">
                 </div>
 
                 <div class="flex items-center justify-end">
