@@ -43,25 +43,25 @@
                         currentSlide: 0,
                         slides: [
                             {
-                                image: 'images/foodstak.jpg',
+                                image: 'images/foodhub.jpg',
                                 alt: 'Fresh Nigerian Food',
                                 title: 'Welcome to MarketCore Manager',
                                 description: 'Empowering Nigerians with smart food management tools for better living.'
                             },
                             {
-                                image: 'images/track-price.jpg',
+                                image: 'images/food track.jpg',
                                 alt: 'Market Prices',
                                 title: 'Track Food Prices in Real-Time',
                                 description: 'Stay informed about price fluctuations and make better budgeting decisions.'
                             },
                             {
-                                image: 'images/spaghetti2.jpg',
-                                alt: 'Delicious Meals',
-                                title: 'Order Delicious Meals Instantly',
-                                description: 'Enjoy a variety of meals delivered to your doorstep with ease.'
+                                image: 'images/post price.jpg',
+                                alt: 'Posting current food item prices',
+                                title: 'Post Current Item Prices',
+                                description: 'Help shoppers make informed decisions by sharing accurate, up-to-date prices from your market.'
                             },
                             {
-                                image: 'images/gloeries.jpg',
+                                image: 'images/shopping groceries.jpg',
                                 alt: 'Fresh Groceries',
                                 title: 'Shop Groceries and Essentials',
                                 description: 'Find everything you need with competitive prices and fast delivery.'

@@ -77,6 +77,7 @@ Route::prefix('/user')->middleware(['auth'])->name('user.')->group(function () {
     Route::get('/products-list', [UserController::class, 'products'])->name('products');
     Route::post('/products/pay', [CheckoutController::class, 'pay'])->name('products.pay');
     Route::get('/orders', [OrdersController::class, 'index'])->name('orders');
+    Route::get('/orders/{order}', [OrdersController::class, 'show'])->name('orders.show');
     Route::get('/profile', [UserController::class, 'profile'])->name('profile.index');
 });
 
@@ -84,6 +85,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/supermarket/register', [\App\Http\Controllers\SupermarketController::class, 'create'])->name('supermarket.create');
     Route::post('/supermarket', [\App\Http\Controllers\SupermarketController::class, 'store'])->name('supermarket.store');
     Route::get('/supermarket/dashboard', [\App\Http\Controllers\SupermarketController::class, 'dashboard'])->name('supermarket.dashboard');
+    Route::patch('/supermarket/orders/{order}/status', [\App\Http\Controllers\SupermarketController::class, 'updateOrderStatus'])->name('supermarket.orders.status');
 });
 
 Route::get('/supermarket/{supermarket}', [\App\Http\Controllers\SupermarketController::class, 'show'])->name('supermarket.show');

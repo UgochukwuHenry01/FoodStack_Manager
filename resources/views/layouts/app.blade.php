@@ -32,6 +32,10 @@
                 <li><a class="hover:text-green-600 {{ request()->routeIs('store') ? 'text-green-600' : '' }}" href="{{ route('store') }}">Store</a></li>
 
                 @auth
+                    <li><a class="hover:text-green-600 {{ request()->routeIs('user.orders*') ? 'text-green-600' : '' }}" href="{{ route('user.orders') }}">My Orders</a></li>
+                @endauth
+
+                @auth
                     <li>
                         <a class="hover:text-green-600" href="{{ route('supermarket.create') }}">
                             Register as Supermarket
@@ -75,6 +79,9 @@
             <a class="block hover:text-green-600 {{ request()->routeIs('foodprice') ? 'text-green-600' : '' }}" href="{{ route('foodprice') }}">Tracker</a>
             <a class="block hover:text-green-600 {{ request()->routeIs('postprice.index') ? 'text-green-600' : '' }}" href="{{ route('postprice.index') }}">Post Price</a>
             <a class="block hover:text-green-600 {{ request()->routeIs('store') ? 'text-green-600' : '' }}" href="{{ route('store') }}">Store</a>
+            @auth
+                <a class="block hover:text-green-600 {{ request()->routeIs('user.orders*') ? 'text-green-600' : '' }}" href="{{ route('user.orders') }}">My Orders</a>
+            @endauth
             <a class="block hover:text-green-600 flex items-center space-x-2" href="{{ route('cart.index') }}">
                 <span>Cart</span>
                 <span id="mobileCartCount" class="ml-2 bg-green-600 text-white text-xs rounded-full px-2 py-0.5">0</span>

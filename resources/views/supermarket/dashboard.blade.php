@@ -102,6 +102,38 @@
                         </div>
                     </div>
 
+                    <div class="mt-8 border-t pt-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <h4 class="text-lg font-medium text-gray-900">Recent Orders</h4>
+                            <span class="text-sm text-gray-500">{{ $orders->count() }} total</span>
+                        </div>
+                        @if ($orders->isEmpty())
+                            <p class="text-sm text-gray-500">Orders for your products will appear here after payment.</p>
+                        @else
+                            <div class="space-y-3">
+                                @foreach ($orders as $order)
+                                    <div class="flex flex-col gap-3 rounded-lg border border-gray-200 p-4 md:flex-row md:items-center md:justify-between">
+                                        <div>
+                                            <p class="font-semibold text-gray-900">#{{ $order->id }} · {{ $order->product->name ?? 'Product' }}</p>
+                                            <p class="text-sm text-gray-500">{{ $order->user->name ?? 'Customer' }} · {{ $order->quantity }} item(s) · ₦{{ number_format($order->total_price, 2) }}</p>
+                                        </div>
+                                        <form method="POST" action="{{ route('supermarket.orders.status', $order) }}" class="flex items-center gap-2">
+                                            @csrf
+                                            @method('PATCH')
+                                            <label class="sr-only" for="status-{{ $order->id }}">Order status</label>
+                                            <select id="status-{{ $order->id }}" name="status" class="rounded-md border-gray-300 text-sm">
+                                                @foreach (['paid' => 'Paid', 'shipped' => 'Shipped', 'delivered' => 'Delivered'] as $value => $label)
+                                                    <option value="{{ $value }}" @selected($order->status === $value)>{{ $label }}</option>
+                                                @endforeach
+                                            </select>
+                                            <button class="rounded-md bg-gray-900 px-3 py-2 text-xs font-semibold text-white hover:bg-gray-700">Update</button>
+                                        </form>
+                                    </div>
+                                @endforeach
+                            </div>
+                        @endif
+                    </div>
+
                     <!-- Approval Notice -->
                     @if (!$supermarket->is_approved)
                         <div class="mt-6 bg-yellow-50 border-l-4 border-yellow-400 p-4">

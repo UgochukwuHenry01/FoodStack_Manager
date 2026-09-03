@@ -4,9 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Models\Supermarket;
 use App\Models\Product;
+use App\Models\Order;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Storage;
 
 class SupermarketController extends Controller
 {
@@ -70,7 +70,27 @@ class SupermarketController extends Controller
             return redirect()->route('supermarket.create')->with('error', 'Please create your supermarket profile first.');
         }
 
-        return view('supermarket.dashboard', compact('supermarket'));
+        $orders = Order::whereHas('product', function ($query) {
+                $query->where('user_id', Auth::id());
+            })
+            ->with(['user', 'product'])
+            ->latest()
+            ->get();
+
+        return view('supermarket.dashboard', compact('supermarket', 'orders'));
+    }
+
+    public function updateOrderStatus(Request $request, Order $order)
+    {
+        $request->validate([
+            'status' => 'required|in:paid,shipped,delivered',
+        ]);
+
+        abort_unless($order->product && $order->product->user_id === Auth::id(), 403);
+
+        $order->update(['status' => $request->status]);
+
+        return back()->with('success', 'Order status updated successfully.');
     }
 
     /**

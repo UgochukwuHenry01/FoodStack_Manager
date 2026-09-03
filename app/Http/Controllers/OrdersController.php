@@ -17,7 +17,7 @@ class OrdersController extends Controller
             ->latest()
             ->paginate(15);
 
-        return OrderResource::collection($orders);
+        return view('orders.index', compact('orders'));
     }
 
     public function store(Request $request)
@@ -42,7 +42,10 @@ class OrdersController extends Controller
 
     public function show(Order $order)
     {
-        $this->authorize('view', $order);
-        return new OrderResource($order->load('product'));
+        abort_unless($order->user_id === Auth::id(), 403);
+
+        return view('orders.show', [
+            'order' => $order->load('product.user'),
+        ]);
     }
 }

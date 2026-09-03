@@ -120,7 +120,7 @@
                         All Categories
                     </a>
                     @foreach($categories as $category)
-                        <a href="{{ route('supermarket.show', ['id' => $supermarket->id, 'category' => $category]) }}" class="px-4 py-2 rounded-full text-sm font-medium {{ request('category') == $category ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200' }}">
+                        <a href="{{ route('supermarket.show', ['supermarket' => $supermarket->id, 'category' => $category]) }}" class="px-4 py-2 rounded-full text-sm font-medium {{ request('category') == $category ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200' }}">
                             {{ $category }}
                         </a>
                     @endforeach
